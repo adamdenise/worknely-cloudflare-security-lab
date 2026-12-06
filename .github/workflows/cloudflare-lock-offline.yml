@@ -1,0 +1,50 @@
+name: Worknely Cloudflare Security Lock - OFFLINE ONLY
+'on':
+  workflow_dispatch:
+    inputs:
+      approved_commit:
+        description: Exact reviewed commit of the separate lab repository
+        required: true
+        type: string
+      approved_baseline:
+        description: Exact upstream Worknely source baseline
+        required: true
+        default: '04e19540259e8b51cb9832c2e01fc4a852bc952a'
+        type: string
+      operation:
+        description: Offline verification only
+        required: true
+        default: OFFLINE_VALIDATE
+        type: choice
+        options:
+          - OFFLINE_VALIDATE
+permissions:
+  contents: read
+concurrency:
+  group: worknely-rc4-cloudflare-offline
+  cancel-in-progress: false
+jobs:
+  offline:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'adamdenise/worknely-cloudflare-security-lab' && github.ref == 'refs/heads/main' && github.actor == 'adamdenise' && github.triggering_actor == 'adamdenise' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact dispatch commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify manual dispatch and commit
+        env:
+          APPROVED_COMMIT: ${{ inputs.approved_commit }}
+          APPROVED_BASELINE: ${{ inputs.approved_baseline }}
+          OPERATION: ${{ inputs.operation }}
+        run: node security/verify-dispatch.mjs
+      - name: Verify pinned local inventory
+        run: node security/verify-integrity.mjs
+      - name: Run offline tests
+        run: node --test tests/cf-security.test.mjs
+      - name: Record scope
+        run: echo 'OFFLINE ONLY - no Cloudflare access, no credentials, no deployment'
+# No live deployment job or cloud secrets. Separate reviewed implementation required.

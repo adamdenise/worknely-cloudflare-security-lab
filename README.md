@@ -1,0 +1,38 @@
+# Worknely — Secure Cloudflare Offline CI/CD Implementation V1.0.0
+
+Stage 06.10.5.7.3.2 · baseline `04e19540259e8b51cb9832c2e01fc4a852bc952a`.
+
+## Status și limite
+Pachet local, fără tokenuri, fără fixture, fără client HTTP live, fără deployment. Nu se instalează în repository-ul Worknely principal. Numele repository-ului propus este `adamdenise/worknely-cloudflare-security-lab` (nu a fost creat). Worker-ul este `worknely-rc4-security-lab`. Identitatea `adamdenise`, branch-ul `main` și numele repository-ului sunt alegeri de design, de aprobat înainte de instalare. Contul Cloudflare și ID-ul imuabil al Worker-ului nu sunt verificate prin API. Modelul acceptă numai un ID de cont sintetic, toate zerouri; nu conține ID-ul real. Security Lock ACTIVE IN SOURCE, WAS DEFERRED, Safari și Native Share Settlement Visibility OPEN. Worker-ul live nu este încă dovedit blocat.
+
+## Verificare locală (Node.js 22+ recomandat)
+Din directorul acestui pachet, fără npm install:
+```
+node --check security/security-lock-worker.mjs
+node security/verify-integrity.mjs
+node --test tests/cf-security.test.mjs
+```
+Manifestul fixează cele opt fișiere ale pachetului, fără manifestul însuși (evităm autoreferința). Digestul codului HTTP 403 este fixat și separat în contract. Hash-ul ZIP și manifestul trebuie comparate cu o referință de încredere, iar commitul complet trebuie aprobat separat. Un atacator care schimbă și manifestul poate trece o verificare de consistență; aceasta nu este semnătură digitală. Verificarea refuză fișiere suplimentare, linkuri simbolice și lipsa fișierelor. Metadatele .git sunt excluse numai ca director real la rădăcină. Nu extrage rapoarte sau alte fișiere în acest director. Raportul testelor este separat.
+
+## Cum va funcționa de pe iPhone, după autorizare separată
+1. Menține Cloudflare Access activ pe All traffic. Dacă nu s-a verificat accesul, dezactivează temporar rutele publice și preview-urile, fără a elimina politica Access. Nu încărca fixture-ul. Nu se poate confirma starea infrastructurii din acest pachet.
+2. Aprobă crearea unui repository dedicat și importul exact al pachetului; nu modifica aplicația principală. Repository-ul trebuie să aibă workflow-ul pe main. Nu crea tokenuri acum.
+3. Revizuiește commitul integral și setează GitHub Actions. Din Actions > Worknely Cloudflare Security Lock - OFFLINE ONLY > Run workflow, introdu commitul aprobat și baseline-ul exact; selectează OFFLINE_VALIDATE. Acest workflow poate rula doar validările offline, chiar dacă ulterior sunt create secrete. Nu conține job de deployment. Runner GitHub va face checkout prin rețea la GitHub; testele nu solicită Cloudflare sau Supabase. Checkout v7.0.1 este fixat la commit; Node și imaginea runnerului nu sunt fixate la build imuabil. Rularea din GitHub nu a fost testată aici.
+4. Etapă separată: implementează și revizuiește transportul live, verifică ID-ul real al Worker-ului prin API documentat, starea rutelor, configurația Access, membrii autorizați și absența binding-urilor. Folosește cont/token dedicat cu `Specified Workers` > `Individual Workers Editor` pentru exact acest Worker, fără permisiuni de modificare Access, DNS sau alte resurse; expirare cât mai scurtă (țintă 24 h, dacă disponibilă). Nu trimite tokenul în chat. Nu folosi Global API Key. Dacă scope-ul individual nu este disponibil, oprește-te; nu lărgi permisiunile. Verifică configurația de cont și scope-ul real, nu doar numele Worker-ului. Nu există token real în această versiune.
+5. Pentru versiunea live viitoare: configurează environment `cloudflare-rc4-security-lab`, branch permis main, secret doar pentru jobul de deployment, aprobări conform planului GitHub. Repository-urile publice pot avea protecții Environment gratuite, dar conținutul lor este public; cele private pot necesita plan plătit pentru aceste controale. Decide explicit modelul de repo, costul și controlul accesului înainte de creare. Autorizarea în chat, inputul de commit și actorul unic nu reprezintă o aprobare independentă sau o protecție împotriva unui administrator compromis. Protejează main și controlează modificarea workflow-urilor. Nu lăsa tokenul în repository după operațiune.
+6. După o autorizare separată: upload strict al modulei HTTP 403 prin POST `/accounts/{account_id}/workers/scripts/{script_name}/versions`, multipart `metadata` cu `main_module: worker.mjs`, `bindings: []`, fișier cu MIME application/javascript+module; fără `inherit`, fără assets, fără Force. Verifică răspunsul, versiunea și resursele, apoi citește și verifică integritatea codului versiunii folosind un mecanism documentat verificat în etapa live. ETag nu este automat SHA-256. Nu presupune că upload-ul neactivat este privat: URL-urile de versiune trebuie dezactivate sau protejate. Modelul nu confirmă niciun răspuns real Cloudflare.
+7. Activare numai după aprobare explicită a ID-ului de versiune și a digestului, prin POST `/accounts/{account_id}/workers/scripts/{script_name}/deployments`, strategie `percentage`, o versiune la 100%. Nu folosi force și nu relua automat POST după timeout: citește starea reală și reconciliază efectul. Nicio modificare a politicilor Access. Verifică faptul că vechile URL-uri de versiune sunt protejate/dezactivate. Verifică acces neautentificat într-o sesiune nouă (nu accepta Hello World), refuz pentru identitate nepermisă, sesiune autorizată cu HTTP 403 și corp exact `SECURITY LOCK ACTIVE`, HTTPS, headers, rute inexistente, preview-uri. Un 302 izolat sau corpul paginii nu sunt probe suficiente. HEAD poate avea corp suprimat de infrastructură; testele locale exercită handlerul, nu comportamentul HTTP al platformei.
+8. În caz de eroare, nu reveni la Hello World. Izolează rutele și cere reconciliere. Rollback doar la versiune blocată, verificată și aprobată separat; nu există mecanism de rollback implementat aici. Revocă tokenul și șterge secretul după utilizare. Validează revocarea separat. Nu trece la fixture înainte de evidențe Access și autorizare explicită.
+
+## CF01–CF16 — acoperire
+CF01–04: contract dispatch, identitate, commit, țintă sintetică; identificarea reală imuabilă rămâne deschisă. CF05–06: verificarea absenței transportului live și a secretelor; scope/TTL și Environment reale deschise. CF07: hash-uri, inventar, modificări, symlink și digest upload. CF08: pin exact al singurei acțiuni; runtime și runner rămân dependențe. CF09: configurare statică a concurenței, nu execuție GitHub. CF10: erori sanitizate în model, audit loguri live deschis. CF11: planul permite numai două endpointuri; conservarea Access reală deschisă. CF12: lock fără fixture, fără bindings, refuz cereri locale. CF13: headers, rezultate și validări simulate, fără TLS/Access/browser reale. CF14: rollback blocat, implementare ulterioară. CF15: evidențe cu câmpuri fixe; colectarea evidențelor live amânată. CF16: fără token creat, revocarea live amânată. Toate 16 criterii au teste aplicabile offline, dar nu sunt 16 criterii de producție închise.
+
+## Surse tehnice verificate
+- https://developers.cloudflare.com/workers/authorization/workers/
+- https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/versions/methods/create/
+- https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/deployments/methods/create/
+- https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/
+- https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/
+- https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows
+- https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments
+- https://github.com/actions/checkout/releases/tag/v7.0.1
