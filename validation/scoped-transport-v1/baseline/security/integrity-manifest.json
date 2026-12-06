@@ -1,0 +1,54 @@
+{
+  "schema": "worknely.cf.offline.integrity.v1",
+  "stage": "06.10.5.7.3.2",
+  "baseline": "04e19540259e8b51cb9832c2e01fc4a852bc952a",
+  "liveAuthorization": false,
+  "fixtureIncluded": false,
+  "upstreamSourcePins": {
+    "rc4-safari-security-harness.html": "3bc22b127458ff753b1b109b6ace27939fb60ede",
+    "rc4-safari-security-harness.js": "6225ddcc07a73e543ce90d191d9e8ba060dfc041",
+    "data-export-release-candidate-rc4.js": "5dfaff495926c1652488db97e9d2bb44bdd16425"
+  },
+  "files": [
+    {
+      "path": ".github/workflows/cloudflare-lock-offline.yml",
+      "bytes": 1940,
+      "sha256": "ef2bf659d2dd0b1ecc8d1063ee2458dd23307241d4005eb46995966bed751a6e"
+    },
+    {
+      "path": "README.md",
+      "bytes": 7968,
+      "sha256": "5906d3801e58f27020e363ecbb6067a84439e41d7dc1231cfa81cbd0fdd05037"
+    },
+    {
+      "path": "security/contract.mjs",
+      "bytes": 1805,
+      "sha256": "535216f9ac37e04ade5876a265571c002ce1fa7bf8443464b1df2aeceaf7cd76"
+    },
+    {
+      "path": "security/offline-deployment-model.mjs",
+      "bytes": 3735,
+      "sha256": "7d23b02877ba9825efe83f1194d45b98a6db000dd15e2ca6523faa468b18afa1"
+    },
+    {
+      "path": "security/security-lock-worker.mjs",
+      "bytes": 781,
+      "sha256": "96e4c3f4156e036e2681223f369758a3170993905cee412cc4172ddaa0492f50"
+    },
+    {
+      "path": "security/verify-dispatch.mjs",
+      "bytes": 649,
+      "sha256": "324041125e8f86da5df5342740d09cc5c334db76765f34463c50754afd1abb82"
+    },
+    {
+      "path": "security/verify-integrity.mjs",
+      "bytes": 3400,
+      "sha256": "cd14a59e080af1484658d167617d5263dc4983f0e20ec2d347d480db0db92b78"
+    },
+    {
+      "path": "tests/cf-security.test.mjs",
+      "bytes": 10596,
+      "sha256": "edeb4407fd6b1babb9036b3b1dc5537c57a87ad372ba80c997cd83570164ec23"
+    }
+  ]
+}
