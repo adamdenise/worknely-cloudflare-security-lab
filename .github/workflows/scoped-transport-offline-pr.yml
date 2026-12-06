@@ -1,0 +1,40 @@
+name: Scoped transport - isolated OFFLINE PR validation
+'on':
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+permissions:
+  contents: read
+concurrency:
+  group: scoped-transport-offline-pr
+  cancel-in-progress: false
+jobs:
+  offline:
+    if: github.repository == 'adamdenise/worknely-cloudflare-security-lab' && github.event.pull_request.head.repo.full_name == 'adamdenise/worknely-cloudflare-security-lab' && github.event.pull_request.head.ref == 'security/scoped-transport-offline-validation' && github.event.pull_request.base.sha == 'c4641af10893080ba9521d8ef1787c5d7b659f5b' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact PR head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify source boundary and PR context
+        run: node validation/verify-scoped-pr.mjs --ci
+      - name: Verify exact nested package
+        working-directory: validation/scoped-transport-v1
+        run: node verify-package.mjs
+      - name: Historical regression in isolated baseline
+        working-directory: validation/scoped-transport-v1/baseline
+        run: |
+          node security/verify-integrity.mjs
+          node --test tests/cf-security.test.mjs
+      - name: New transport tests
+        working-directory: validation/scoped-transport-v1
+        run: node --test transport/scoped-transport.test.mjs
+      - name: Confirm no tracked changes
+        run: |
+          git diff --exit-code HEAD
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo 'OFFLINE ONLY; no deployment or merge authorization'

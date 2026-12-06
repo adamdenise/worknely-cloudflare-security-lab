@@ -1,0 +1,11 @@
+import {createHash} from 'node:crypto';
+import {readFileSync,readdirSync,lstatSync} from 'node:fs';
+import {join,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=dirname(fileURLToPath(import.meta.url));
+const pins={'.github/workflows/cloudflare-lock-offline.yml':'8f5e7734bf4399293f704573c0690712fc6e343a','README.md':'c25b74b6645a926a9485aa60dfbd74017a947206','security/contract.mjs':'81c0773fd3819db1070bd0cf25f1bd443c6c156c','security/integrity-manifest.json':'8246d76196805059113dfb253f773b486319781d','security/offline-deployment-model.mjs':'c0886445074197f56c78ea341e522c80553c377f','security/security-lock-worker.mjs':'559c5a4e10245f4dd95139c536f15bdbb4da5a0f','security/verify-dispatch.mjs':'52428b04ec606a27f04320d243e01610c27855ff','security/verify-integrity.mjs':'294487d20ef9d0f905f05961459d888d98b2e350','tests/cf-security.test.mjs':'8a86abf883966026432ef27f59dd5cbbe0e87fe4'};
+const extras=['README.md','verify-package.mjs','transport/scoped-transport.mjs','transport/scoped-transport.test.mjs'];
+const expected=[...Object.keys(pins).map(p=>'baseline/'+p),...extras].sort();
+const assert=(ok)=>{if(!ok)throw new Error('PACKAGE_INTEGRITY_DENIED')};
+function walk(dir,prefix=''){let paths=[];for(const e of readdirSync(dir,{withFileTypes:true})){const p=join(dir,e.name);assert(!lstatSync(p).isSymbolicLink());if(e.isDirectory())paths.push(...walk(p,prefix+e.name+'/'));else{assert(e.isFile());paths.push(prefix+e.name)}}return paths.sort()}
+try{const manifest=JSON.parse(readFileSync(join(root,'manifest.json'),'utf8'));assert(manifest.liveAuthorization===false&&manifest.baseline==='c4641af10893080ba9521d8ef1787c5d7b659f5b');assert(JSON.stringify(walk(root))===JSON.stringify([...expected,'manifest.json'].sort()));assert(Array.isArray(manifest.files)&&JSON.stringify(manifest.files.map(f=>f.path).sort())===JSON.stringify(expected));for(const f of manifest.files){const b=readFileSync(join(root,f.path));assert(f.bytes===b.length&&createHash('sha256').update(b).digest('hex')===f.sha256);if(f.path.startsWith('baseline/'))assert(createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex')===pins[f.path.slice(9)])}console.log(JSON.stringify({status:'PASS',baselineFiles:9,manifestEntries:expected.length,liveAuthorization:false}));}catch{console.error('PACKAGE_INTEGRITY_DENIED');process.exitCode=1;}
