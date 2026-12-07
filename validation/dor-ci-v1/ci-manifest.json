@@ -1,0 +1,177 @@
+{
+  "schema": "worknely.dor.independent-ci.v1",
+  "candidate": "d27a8dd15198b9ac19291384604e77a71af58274",
+  "archiveSha256": "4f478e61411e4917772971c2b3d97546544e9938a45b482ca565e6d8f61dfdf2",
+  "caseCount": 219,
+  "liveAuthorization": false,
+  "files": [
+    {
+      "path": ".github/workflows/cloudflare-lock-offline.yml",
+      "bytes": 1940,
+      "sha256": "ef2bf659d2dd0b1ecc8d1063ee2458dd23307241d4005eb46995966bed751a6e",
+      "gitBlobSha1": "8f5e7734bf4399293f704573c0690712fc6e343a"
+    },
+    {
+      "path": ".github/workflows/scoped-transport-offline-pr.yml",
+      "bytes": 1799,
+      "sha256": "eb22d133f9b4050457756a8d40ce410e0a83675330ceca0722c6b0939cb05c71",
+      "gitBlobSha1": "8417c0d8d9323abbccccfc036a91b985899acbcf"
+    },
+    {
+      "path": "README.md",
+      "bytes": 7968,
+      "sha256": "5906d3801e58f27020e363ecbb6067a84439e41d7dc1231cfa81cbd0fdd05037",
+      "gitBlobSha1": "c25b74b6645a926a9485aa60dfbd74017a947206"
+    },
+    {
+      "path": "security/contract.mjs",
+      "bytes": 1805,
+      "sha256": "535216f9ac37e04ade5876a265571c002ce1fa7bf8443464b1df2aeceaf7cd76",
+      "gitBlobSha1": "81c0773fd3819db1070bd0cf25f1bd443c6c156c"
+    },
+    {
+      "path": "security/integrity-manifest.json",
+      "bytes": 1803,
+      "sha256": "79d98fe156c0f8ae299ecf3f0c2bb478ab0c1c62bdd93faef30c28cb8a84f70c",
+      "gitBlobSha1": "8246d76196805059113dfb253f773b486319781d"
+    },
+    {
+      "path": "security/offline-deployment-model.mjs",
+      "bytes": 3735,
+      "sha256": "7d23b02877ba9825efe83f1194d45b98a6db000dd15e2ca6523faa468b18afa1",
+      "gitBlobSha1": "c0886445074197f56c78ea341e522c80553c377f"
+    },
+    {
+      "path": "security/security-lock-worker.mjs",
+      "bytes": 781,
+      "sha256": "96e4c3f4156e036e2681223f369758a3170993905cee412cc4172ddaa0492f50",
+      "gitBlobSha1": "559c5a4e10245f4dd95139c536f15bdbb4da5a0f"
+    },
+    {
+      "path": "security/verify-dispatch.mjs",
+      "bytes": 649,
+      "sha256": "324041125e8f86da5df5342740d09cc5c334db76765f34463c50754afd1abb82",
+      "gitBlobSha1": "52428b04ec606a27f04320d243e01610c27855ff"
+    },
+    {
+      "path": "security/verify-integrity.mjs",
+      "bytes": 3400,
+      "sha256": "cd14a59e080af1484658d167617d5263dc4983f0e20ec2d347d480db0db92b78",
+      "gitBlobSha1": "294487d20ef9d0f905f05961459d888d98b2e350"
+    },
+    {
+      "path": "tests/cf-security.test.mjs",
+      "bytes": 10596,
+      "sha256": "edeb4407fd6b1babb9036b3b1dc5537c57a87ad372ba80c997cd83570164ec23",
+      "gitBlobSha1": "8a86abf883966026432ef27f59dd5cbbe0e87fe4"
+    },
+    {
+      "path": "validation/dor-ci-v1/expected-cases.json",
+      "bytes": 12140,
+      "sha256": "163429f7d75349feaa2e605ed7bc529bfe7dccf65bb269010465219cf1716cdd",
+      "gitBlobSha1": "08ac282d2e088765babc5bbbe834eb4c08f719fd"
+    },
+    {
+      "path": "validation/dor-ci-v1/recovery-v1.0.3.zip",
+      "bytes": 203669,
+      "sha256": "4f478e61411e4917772971c2b3d97546544e9938a45b482ca565e6d8f61dfdf2",
+      "gitBlobSha1": "2c4e22341055f24b12e2813f0b45e3b826d78242"
+    },
+    {
+      "path": "validation/dor-ci-v1/run_ci.py",
+      "bytes": 16182,
+      "sha256": "5bb68a0c25a7792511b79f3e33a8e11a826a6eb42d6e12c3a7fac17f9b27d44c",
+      "gitBlobSha1": "c21ef9eef61b061219ff9747a1030fec36cf835c"
+    },
+    {
+      "path": "validation/scoped-transport-v1/README.md",
+      "bytes": 5765,
+      "sha256": "85cb2d4e0479771c3c13da179ff744c62308472089768a5dbf405158b8792652",
+      "gitBlobSha1": "1505fd92d1183113b34d2826258b675c23608656"
+    },
+    {
+      "path": "validation/scoped-transport-v1/baseline/.github/workflows/cloudflare-lock-offline.yml",
+      "bytes": 1940,
+      "sha256": "ef2bf659d2dd0b1ecc8d1063ee2458dd23307241d4005eb46995966bed751a6e",
+      "gitBlobSha1": "8f5e7734bf4399293f704573c0690712fc6e343a"
+    },
+    {
+      "path": "validation/scoped-transport-v1/baseline/README.md",
+      "bytes": 7968,
+      "sha256": "5906d3801e58f27020e363ecbb6067a84439e41d7dc1231cfa81cbd0fdd05037",
+      "gitBlobSha1": "c25b74b6645a926a9485aa60dfbd74017a947206"
+    },
+    {
+      "path": "validation/scoped-transport-v1/baseline/security/contract.mjs",
+      "bytes": 1805,
+      "sha256": "535216f9ac37e04ade5876a265571c002ce1fa7bf8443464b1df2aeceaf7cd76",
+      "gitBlobSha1": "81c0773fd3819db1070bd0cf25f1bd443c6c156c"
+    },
+    {
+      "path": "validation/scoped-transport-v1/baseline/security/integrity-manifest.json",
+      "bytes": 1803,
+      "sha256": "79d98fe156c0f8ae299ecf3f0c2bb478ab0c1c62bdd93faef30c28cb8a84f70c",
+      "gitBlobSha1": "8246d76196805059113dfb253f773b486319781d"
+    },
+    {
+      "path": "validation/scoped-transport-v1/baseline/security/offline-deployment-model.mjs",
+      "bytes": 3735,
+      "sha256": "7d23b02877ba9825efe83f1194d45b98a6db000dd15e2ca6523faa468b18afa1",
+      "gitBlobSha1": "c0886445074197f56c78ea341e522c80553c377f"
+    },
+    {
+      "path": "validation/scoped-transport-v1/baseline/security/security-lock-worker.mjs",
+      "bytes": 781,
+      "sha256": "96e4c3f4156e036e2681223f369758a3170993905cee412cc4172ddaa0492f50",
+      "gitBlobSha1": "559c5a4e10245f4dd95139c536f15bdbb4da5a0f"
+    },
+    {
+      "path": "validation/scoped-transport-v1/baseline/security/verify-dispatch.mjs",
+      "bytes": 649,
+      "sha256": "324041125e8f86da5df5342740d09cc5c334db76765f34463c50754afd1abb82",
+      "gitBlobSha1": "52428b04ec606a27f04320d243e01610c27855ff"
+    },
+    {
+      "path": "validation/scoped-transport-v1/baseline/security/verify-integrity.mjs",
+      "bytes": 3400,
+      "sha256": "cd14a59e080af1484658d167617d5263dc4983f0e20ec2d347d480db0db92b78",
+      "gitBlobSha1": "294487d20ef9d0f905f05961459d888d98b2e350"
+    },
+    {
+      "path": "validation/scoped-transport-v1/baseline/tests/cf-security.test.mjs",
+      "bytes": 10596,
+      "sha256": "edeb4407fd6b1babb9036b3b1dc5537c57a87ad372ba80c997cd83570164ec23",
+      "gitBlobSha1": "8a86abf883966026432ef27f59dd5cbbe0e87fe4"
+    },
+    {
+      "path": "validation/scoped-transport-v1/manifest.json",
+      "bytes": 2412,
+      "sha256": "79a975efa26208827035369663f86cdba19782de2df804e874692771ee32b131",
+      "gitBlobSha1": "b3d3d38051d39c55ca7372648cd0659e76fa7b9f"
+    },
+    {
+      "path": "validation/scoped-transport-v1/transport/scoped-transport.mjs",
+      "bytes": 9333,
+      "sha256": "7008d777b8bcb80755475af1cd609fafd8f56c902f3c412873dbb7d2a381ad20",
+      "gitBlobSha1": "d7a20c90613e32dbb91edafd4c240d499e7c780c"
+    },
+    {
+      "path": "validation/scoped-transport-v1/transport/scoped-transport.test.mjs",
+      "bytes": 11305,
+      "sha256": "99f88c386d1dc3e032e889af87c5217da1beb78ac8cf434c9bbf7a3baaa0f4fb",
+      "gitBlobSha1": "0151914a54f8287fe41a0c6640de0915943dcb59"
+    },
+    {
+      "path": "validation/scoped-transport-v1/verify-package.mjs",
+      "bytes": 2358,
+      "sha256": "f4b22fbaeead3fcca718993902c7fab7dbb1ef17b97269ffd23d97aa1f2525b0",
+      "gitBlobSha1": "c6c335f9cc9c8fd88346610c1bc1e24830c9d0c1"
+    },
+    {
+      "path": "validation/verify-scoped-pr.mjs",
+      "bytes": 5903,
+      "sha256": "9e84f7568864e27084cd577ba368d049595d014da65b170a197ac0fb306d447d",
+      "gitBlobSha1": "faacfb09170a3ee9ef1699cefa1f2f10a6a268ca"
+    }
+  ]
+}
