@@ -39,6 +39,29 @@ jobs:
           architecture: x64
           check-latest: false
           package-manager-cache: false
+      - name: Diagnose exact selected runtime (no acceptance)
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONNOUSERSITE: '1'
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          import json, platform, sqlite3, subprocess, _sqlite3
+          actual = dict(python=platform.python_version(), sqlite=sqlite3.sqlite_version,
+                        node=subprocess.check_output(['node','--version'],text=True).strip(),
+                        system=platform.system(), machine=platform.machine())
+          expected = dict(python='3.13.5',sqlite='3.46.1',node='v22.16.0',system='Linux',machine='x86_64')
+          with sqlite3.connect(':memory:') as db:
+              source_id = db.execute('select sqlite_source_id()').fetchone()[0]
+          print('DOR_RUNTIME_DIAGNOSTIC '+json.dumps(dict(actual=actual,expected=expected,
+                implementation=platform.python_implementation(),os_release=platform.freedesktop_os_release().get('PRETTY_NAME'),
+                sqlite_source_id=source_id,sqlite_extension=_sqlite3.__file__,
+                drift=[k for k in expected if actual[k]!=expected[k]]),sort_keys=True),flush=True)
+          subprocess.run(['ldd',_sqlite3.__file__],check=True)
+          # Diagnostic revision only. Preserve the original runner and its acceptance gate.
+          raise SystemExit('DOR_DIAGNOSTIC_ONLY_HOLD')
+          PY
       - name: Verify manifest, runtime and all exact test identities
         id: validation
         shell: bash
