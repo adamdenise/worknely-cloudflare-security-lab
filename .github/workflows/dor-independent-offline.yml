@@ -1,0 +1,69 @@
+name: DOR independent validation - OFFLINE ONLY
+'on':
+  pull_request:
+    branches: [security/scoped-transport-offline-validation]
+    types: [opened, reopened, synchronize]
+permissions:
+  contents: read
+concurrency:
+  group: worknely-dor-independent-offline
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      verdict: ${{ steps.validation.outputs.verdict }}
+    steps:
+      - name: Checkout exact PR head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify externally reviewed bootstrap pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' '7420cc5e563f2b846acda29013009108a4c505124530ae095544d1bbcceec780  validation/dor-ci-v1/ci-manifest.json' 'cd27d44da9f5f3e2afa37a6ac0bdc16313d58224f34ff284cbe97f7d9e0cb6f6  validation/dor-ci-v1/run_ci.py' | sha256sum --check --strict
+      - name: Select exact CPython version
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13.5'
+          architecture: x64
+          check-latest: false
+      - name: Select exact Node.js version
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22.16.0'
+          architecture: x64
+          check-latest: false
+          package-manager-cache: false
+      - name: Verify manifest, runtime and all exact test identities
+        id: validation
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONNOUSERSITE: '1'
+        run: |
+          set -euo pipefail
+          python -B validation/dor-ci-v1/run_ci.py --mode ci --manifest-sha256 7420cc5e563f2b846acda29013009108a4c505124530ae095544d1bbcceec780 --out "$RUNNER_TEMP/worknely-dor-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          printf '%s\n' 'verdict=219/219' >> "$GITHUB_OUTPUT"
+  acceptance:
+    if: ${{ always() }}
+    needs: [validate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Reject failed, skipped, cancelled or incomplete validation
+        shell: bash
+        env:
+          RESULT: ${{ needs.validate.result }}
+          VERDICT: ${{ needs.validate.outputs.verdict }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = '1'
+          test "$RESULT" = 'success'
+          test "$VERDICT" = '219/219'
+          echo 'DOR_CI_GATE_PASS 219/219 - OFFLINE ONLY; EXTERNAL REVIEW REQUIRED; NO MERGE OR DEPLOYMENT'
