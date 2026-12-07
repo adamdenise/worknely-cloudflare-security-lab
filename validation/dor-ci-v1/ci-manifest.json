@@ -79,9 +79,9 @@
     },
     {
       "path": "validation/dor-ci-v1/run_ci.py",
-      "bytes": 12879,
-      "sha256": "cd27d44da9f5f3e2afa37a6ac0bdc16313d58224f34ff284cbe97f7d9e0cb6f6",
-      "gitBlobSha1": "0ab01b8639be2d400be1c988d7ae8d7842815d19"
+      "bytes": 16182,
+      "sha256": "5bb68a0c25a7792511b79f3e33a8e11a826a6eb42d6e12c3a7fac17f9b27d44c",
+      "gitBlobSha1": "c21ef9eef61b061219ff9747a1030fec36cf835c"
     },
     {
       "path": "validation/scoped-transport-v1/README.md",

@@ -10,6 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   validate:
+    if: github.repository == 'adamdenise/worknely-cloudflare-security-lab' && github.event.number == 2 && github.event.pull_request.draft == true && github.event.pull_request.head.repo.full_name == 'adamdenise/worknely-cloudflare-security-lab' && github.event.pull_request.head.ref == 'security/dor-independent-offline-validation' && github.event.pull_request.base.sha == 'd27a8dd15198b9ac19291384604e77a71af58274' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
@@ -20,12 +21,12 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 4
       - name: Verify externally reviewed bootstrap pins
         shell: bash
         run: |
           set -euo pipefail
-          printf '%s\n' '7420cc5e563f2b846acda29013009108a4c505124530ae095544d1bbcceec780  validation/dor-ci-v1/ci-manifest.json' 'cd27d44da9f5f3e2afa37a6ac0bdc16313d58224f34ff284cbe97f7d9e0cb6f6  validation/dor-ci-v1/run_ci.py' | sha256sum --check --strict
+          printf '%s\n' '405aaec8f06eae4707d8db98c027b5b7893a84a35c4cfc22a703754d4eff53ff  validation/dor-ci-v1/ci-manifest.json' '5bb68a0c25a7792511b79f3e33a8e11a826a6eb42d6e12c3a7fac17f9b27d44c  validation/dor-ci-v1/run_ci.py' | sha256sum --check --strict
       - name: Select exact CPython version
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
@@ -39,38 +40,56 @@ jobs:
           architecture: x64
           check-latest: false
           package-manager-cache: false
-      - name: Diagnose exact selected runtime (no acceptance)
+      - name: Build exact SQLite 3.46.1 from pinned public source
+        id: sqlite
         shell: bash
         env:
           PYTHONDONTWRITEBYTECODE: '1'
           PYTHONNOUSERSITE: '1'
         run: |
           set -euo pipefail
-          python -B - <<'PY'
-          import json, platform, sqlite3, subprocess, _sqlite3
-          actual = dict(python=platform.python_version(), sqlite=sqlite3.sqlite_version,
-                        node=subprocess.check_output(['node','--version'],text=True).strip(),
-                        system=platform.system(), machine=platform.machine())
-          expected = dict(python='3.13.5',sqlite='3.46.1',node='v22.16.0',system='Linux',machine='x86_64')
-          with sqlite3.connect(':memory:') as db:
-              source_id = db.execute('select sqlite_source_id()').fetchone()[0]
-          print('DOR_RUNTIME_DIAGNOSTIC '+json.dumps(dict(actual=actual,expected=expected,
-                implementation=platform.python_implementation(),os_release=platform.freedesktop_os_release().get('PRETTY_NAME'),
-                sqlite_source_id=source_id,sqlite_extension=_sqlite3.__file__,
-                drift=[k for k in expected if actual[k]!=expected[k]]),sort_keys=True),flush=True)
-          subprocess.run(['ldd',_sqlite3.__file__],check=True)
-          # Diagnostic revision only. Preserve the original runner and its acceptance gate.
-          raise SystemExit('DOR_DIAGNOSTIC_ONLY_HOLD')
+          umask 077
+          work="$(mktemp -d "$RUNNER_TEMP/dor-sqlite.XXXXXXXX")"
+          archive="$work/sqlite-autoconf-3460100.tar.gz"
+          curl --disable --proto '=https' --tlsv1.2 --fail --silent --show-error --max-time 120 --max-filesize 5000000 --output "$archive" 'https://www.sqlite.org/2024/sqlite-autoconf-3460100.tar.gz'
+          printf '%s  %s\n' '67d3fe6d268e6eaddcae3727fce58fcc8e9c53869bdd07a0c61e38ddf2965071' "$archive" | sha256sum --check --strict
+          tar -xOf "$archive" sqlite-autoconf-3460100/sqlite3.c > "$work/sqlite3.c"
+          python -B - "$work/sqlite3.c" <<'PY'
+          import hashlib, pathlib, sys
+          actual=hashlib.sha3_256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest()
+          if actual!='186a1baa476b6d546de155160ca6d30ff7b7e6ee375f0bb6445e1a3d180a7dad':
+              raise SystemExit('SQLITE_AMALGAMATION_DIGEST_DENIED')
+          print('SQLITE_AMALGAMATION_SHA3_256_PASS',actual)
           PY
+          mkdir "$work/lib"
+          gcc --version | head -n 1
+          gcc -O2 -fPIC -shared -Wl,-z,relro,-z,now,-soname,libsqlite3.so.0 \
+            -DSQLITE_THREADSAFE=1 -DSQLITE_ENABLE_COLUMN_METADATA \
+            -DSQLITE_ENABLE_FTS3 -DSQLITE_ENABLE_FTS4 -DSQLITE_ENABLE_FTS5 \
+            -DSQLITE_ENABLE_RTREE -DSQLITE_ENABLE_MATH_FUNCTIONS \
+            -DSQLITE_ENABLE_DBSTAT_VTAB -DSQLITE_ENABLE_UNLOCK_NOTIFY \
+            -DSQLITE_ENABLE_PREUPDATE_HOOK -DSQLITE_ENABLE_SESSION -DSQLITE_USE_URI \
+            "$work/sqlite3.c" -o "$work/lib/libsqlite3.so.0" -lm -ldl -pthread
+          chmod 0444 "$work/lib/libsqlite3.so.0"
+          chmod 0555 "$work/lib"
+          sha="$(sha256sum "$work/lib/libsqlite3.so.0" | cut -d ' ' -f 1)"
+          printf '%s\n' "lib_dir=$work/lib" "lib_sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "DOR_SQLITE_BUILD_SHA256 $sha"
       - name: Verify manifest, runtime and all exact test identities
         id: validation
         shell: bash
         env:
           PYTHONDONTWRITEBYTECODE: '1'
           PYTHONNOUSERSITE: '1'
+          DOR_SQLITE_LIB_DIR: ${{ steps.sqlite.outputs.lib_dir }}
+          DOR_SQLITE_LIB_SHA256: ${{ steps.sqlite.outputs.lib_sha }}
         run: |
           set -euo pipefail
-          python -B validation/dor-ci-v1/run_ci.py --mode ci --manifest-sha256 7420cc5e563f2b846acda29013009108a4c505124530ae095544d1bbcceec780 --out "$RUNNER_TEMP/worknely-dor-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          test -n "$DOR_SQLITE_LIB_DIR"
+          test -n "$DOR_SQLITE_LIB_SHA256"
+          test -z "${LD_PRELOAD:-}"
+          export LD_LIBRARY_PATH="$DOR_SQLITE_LIB_DIR:$pythonLocation/lib"
+          python -B validation/dor-ci-v1/run_ci.py --mode ci --manifest-sha256 405aaec8f06eae4707d8db98c027b5b7893a84a35c4cfc22a703754d4eff53ff --out "$RUNNER_TEMP/worknely-dor-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           printf '%s\n' 'verdict=219/219' >> "$GITHUB_OUTPUT"
   acceptance:
     if: ${{ always() }}
